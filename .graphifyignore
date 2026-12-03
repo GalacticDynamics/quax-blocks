@@ -1,0 +1,5 @@
+# Index only the package source. Tests, docs, CI, config, READMEs and images are left out: the
+# committed graph stays small, and a rebuild anywhere gives the same one. An allow-list, so a new
+# top-level directory cannot creep in later.
+/*
+!/src/
