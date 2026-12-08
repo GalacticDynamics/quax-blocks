@@ -72,9 +72,13 @@ docs, CI config and the noxfile are left out. That keeps the committed file
 small, and the cost is that graphify cannot tell you which tests cover a symbol.
 Grep `tests/` for that, once a query has located the symbol.
 
-The graph is committed, and the commit checks rebuild it; the same hook
-registers the merge driver that lets two branches which both changed the graph
-merge cleanly. The first hook run in a clone (a commit, or the runner's
+The graph is committed, and the commit checks rebuild it **on Linux**; the same
+hook registers the merge driver that lets two branches which both changed the
+graph merge cleanly. On macOS and Windows the hook leaves the graph alone,
+because graphify builds a slightly different graph on each operating system and
+the weekly job, which runs on Linux, would rewrite it back. So the committed
+graph is current to the last Linux build, and the weekly job catches up what was
+committed elsewhere. The first hook run in a clone (a commit, or the runner's
 `run graphify-update`) registers it, so there is nothing to set up beforehand.
 To query it, install the pinned release:
 
@@ -92,8 +96,11 @@ graphify path "LaxAddMixin" "LaxMathMixin"             # how two things connect
 
 Day to day:
 
-- The rebuild runs with your other commit checks. Like a formatter, it rebuilds
-  and stops the commit; `git add graphify-out/graph.json` and commit again.
+- On Linux the rebuild runs with your other commit checks. Like a formatter, it
+  rebuilds and stops the commit; `git add graphify-out/graph.json` and commit
+  again. On macOS and Windows it does nothing. If you rebuild there to query
+  current code, run `git restore graphify-out/graph.json` before you commit, so
+  your platform's form of the graph does not land.
 - Commit without rebuilding: `SKIP=graphify-update git commit ...`. A clone that
   only ever commits that way never registers the merge driver; register it by
   hand:
@@ -115,12 +122,13 @@ Day to day:
   (POSIX shell).
 - A changed `graph.json` in a pull request is generated output. It is one line,
   collapsed by GitHub, and is not reviewed.
-- The rebuild may rewrite the graph the first time you commit in a working
-  environment, and the weekly `Refresh code graph` job may rewrite it back. That
-  is expected: graphify's output depends on which files are on disk, so a built
-  checkout — one where `src/quax_blocks/_version.py` exists because you
-  installed the package — and a fresh clone disagree about the graph even though
-  the symbols are identical. Stage it and commit.
+- The weekly job runs on Linux and brings the graph up to date with commits made
+  on macOS or Windows, where the hook does not rebuild; merge the pull request
+  it opens. `src/quax_blocks/_version.py` is generated when you install the
+  package, and graphify skips gitignored files, so a working Linux checkout
+  normally rebuilds the same graph as a fresh clone. If yours does not, look for
+  an untracked file that is not ignored with
+  `git ls-files --others --exclude-standard -- '*.py' '*.pyi'`.
 
 # Testing
 

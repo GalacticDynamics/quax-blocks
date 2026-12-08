@@ -53,9 +53,9 @@ jobs:
 
       - name: Checks with prek
         # Not a real commit -- no-commit-to-branch would always fail here. And
-        # graphify-update rebuilds the committed code graph, which is not byte-reproducible
-        # across platforms, so it would fail whenever the committed copy was built on
-        # another OS. The weekly "Refresh code graph" job is what keeps the graph honest.
+        # graphify-update rebuilds the committed code graph on Linux, which is this runner, so
+        # it would fail whenever a commit made on macOS or Windows left the graph behind the
+        # code. The weekly "Refresh code graph" job is what catches the graph up.
         run: uv run --frozen prek run --all-files
         env:
           SKIP: no-commit-to-branch,graphify-update

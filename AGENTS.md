@@ -56,6 +56,13 @@ Querying it is cheaper and more accurate than grepping. The rules:
   — tree-sitter only, no model call, no network. `--force` keeps your rebuild
   equal to the one the commit hook and CI produce; without it the rebuild is
   incremental and drifts.
+- The committed graph is built on **Linux**. On Linux, the commit hook refreshes
+  it and you commit the result. On macOS or Windows the hook does not rebuild,
+  and a rebuild you run is for querying only: graphify builds a slightly
+  different graph there, so committing it would be rewritten by the weekly Linux
+  job. Run `git restore graphify-out/graph.json` before you stage, and do not
+  stage it. The committed graph then lags code that changed since the last Linux
+  build; the weekly job brings it up to date.
 - Ignore `built_at_commit` in the graph, and `GRAPH_REPORT.md`'s "built from
   commit … compare to check if the graph is stale". `update` leaves that field
   alone when nothing changed (seen once to rewrite it when the graph did), so it
@@ -66,11 +73,12 @@ Querying it is cheaper and more accurate than grepping. The rules:
   `uvx --from graphifyy==0.9.119 graphify ...`.
 - `graphify-out/graph.json` is generated. Do not read it directly, do not review
   it in a diff, and do not hand-resolve a conflict in it: rebuild it instead.
-- A rebuild that rewrites the graph in this checkout is **expected** if the
-  package has been installed or the tests have been run here: graphify's output
-  depends on which files are on disk, and a generated `_version.py` is enough to
-  move community numbering. Stage it and commit; it is not a bug and not a
-  reason to skip the hook.
+- On Linux, a rebuild that rewrites the graph in this checkout is unexpected:
+  the generated, gitignored `src/quax_blocks/_version.py` does not move it,
+  because graphify skips gitignored files. An untracked file that git does not
+  ignore has landed under `src/` (find it with
+  `git ls-files --others --exclude-standard -- '*.py' '*.pyi'`); delete it, or
+  stage the result and commit. It is not a reason to skip the hook.
 - Skip the graph only when the task is about the graph tooling itself being
   stale or wrong, or when asked to. An uncommitted or just-rebuilt graph file is
   normal and is not a reason to skip it.
