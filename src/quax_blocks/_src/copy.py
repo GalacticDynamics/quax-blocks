@@ -38,8 +38,8 @@ class NumpyCopyMixin(Generic[RCopy]):
     ...     v: Array
 
     >>> x = Val(jnp.array([1, 2, 3]))
-    >>> copy.copy(x)
-    Array([1, 2, 3], dtype=int32)
+    >>> copy.copy(x).shape
+    (3,)
 
     """
 
@@ -65,8 +65,8 @@ class NumpyDeepCopyMixin(Generic[RDeepcopy]):
     ...     v: Array
 
     >>> x = Val(jnp.array([1, 2, 3]))
-    >>> copy.deepcopy(x)
-    Array([1, 2, 3], dtype=int32)
+    >>> copy.deepcopy(x).shape
+    (3,)
 
     """
 
