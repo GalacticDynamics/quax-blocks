@@ -158,3 +158,33 @@ pre-commit run -a
 ```
 
 to check all files.
+
+# Releasing
+
+Every pull request to `main` needs a milestone; the "Milestone Check" status
+blocks it otherwise. A release `vX.Y.0` is planned under the milestone `vX.Y.0`.
+Once `vX.Y.0` is out, fixes for that line go under a milestone `vX.Y.x` whose
+description reads `on-merge: backport to versions/vX.Y.x`, and they are
+backported to the branch `versions/vX.Y.x`.
+
+To release `vX.Y.0`:
+
+1. Check that CI on `main` and the Weekly CI (including the pre-release deps
+   jobs) pass, and that the milestone `vX.Y.0` has no open issues.
+2. Create the branch `versions/vX.Y.x` at the tip of `main`.
+3. Open the milestone `vX.Y.x` with the backport description above. Then open
+   the milestone for the next minor release, `vX.(Y+1).0`, and close `vX.Y.0`.
+   Open the next minor milestone last and never leave zero milestones open:
+   Dependabot and the weekly graph refresh give their pull requests the
+   highest-numbered open milestone.
+4. Publish a GitHub release named `vX.Y.0` with the target `versions/vX.Y.x`.
+   The notes can be generated from the categories in `.github/release.yml`. The
+   tag sets the package version, and publishing the release starts the `CD`
+   workflow, which uploads to PyPI.
+
+A patch release `vX.Y.Z` is published the same way from `versions/vX.Y.x`, after
+the fixes have been backported to that branch.
+
+Tags that match `v*` cannot be deleted or moved and must be signed, and `main`
+needs a review, signed commits and squash merges. Repository admins can bypass
+these rules.
