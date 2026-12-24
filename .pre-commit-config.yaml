@@ -122,11 +122,7 @@ repos:
     rev: v0.24.1
     hooks:
       - id: validate-pyproject
-        # Pinned: schema-store 2026.7.20 crashes with
-        # "UnboundLocalError: cannot access local variable 'data_keys'".
-        # 2026.7.17 validates the same file fine. Unpin once upstream is fixed.
-        additional_dependencies:
-          ["validate-pyproject-schema-store[all]==2026.7.17"]
+        additional_dependencies: ["validate-pyproject-schema-store[all]"]
 
   # Keeps the committed code graph (graphify-out/graph.json) in step with the code.
   # Like a formatter: if the graph changed, stage it and commit again. Rebuilds on
