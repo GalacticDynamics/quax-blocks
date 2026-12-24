@@ -10,14 +10,12 @@ those divergences cannot change silently.
 import copy
 import operator
 from collections.abc import Callable
-from importlib.metadata import version
 from typing import Any
 
 import jax.numpy as jnp
 import numpy as np
 import pytest
 from jaxtyping import Array
-from packaging.version import Version
 
 import quax_blocks as qb
 
@@ -317,16 +315,10 @@ def test_len_of_scalar_is_zero_unlike_numpy(mixin: type) -> None:
         len(np.array(1))
 
 
-def test_copy_keeps_the_wrapper_type_on_quax_0_5() -> None:
-    """copy() keeps the wrapper type on quax>=0.5 and gives an Array before.
+def test_copy_keeps_the_wrapper_type() -> None:
+    """copy() keeps the wrapper type, as quax's `copy_p` rule does.
 
-    quax 0.5 registers a `copy_p` rule that keeps a Value's type; quax 0.4
-    materialises it. Documented in `docs/guides/mixins.md`.
+    Documented in `docs/guides/mixins.md`.
     """
     val = make(qb.NumpyCopyMixin, v=I1)
-    copied = copy.copy(val)
-    if Version(version("quax")) >= Version("0.5.0rc1"):
-        assert isinstance(copied, type(val))
-    else:
-        assert not isinstance(copied, type(val))
-        np.testing.assert_array_equal(np.asarray(copied), np.asarray(I1))
+    assert isinstance(copy.copy(val), type(val))

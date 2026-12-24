@@ -222,9 +222,8 @@ has no general indexing primitive that accepts a Python index expression.
 | `__copy__`     | _(not implemented)_ | `NumpyCopyMixin`     |
 | `__deepcopy__` | _(not implemented)_ | `NumpyDeepCopyMixin` |
 
-Both copy operations are backed by `jax.numpy.copy`. With quax 0.5 and later the
-copy keeps the custom type; with quax 0.4 and earlier it is a plain array, not a
-new instance of the custom type.
+Both copy operations are backed by `jax.numpy.copy` and return a new instance of
+the custom type.
 
 ---
 
